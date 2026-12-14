@@ -20,6 +20,7 @@ if new in s:
     print("re: patch do vidfmt_name ja aplicado")
     sys.exit(0)
 old = "\tif (fmt >= VID_FMT_N)\n\t\treturn \"???\";\n"
-assert s.count(old) == 1, "ponto do patch (vidfmt_name) mudou"
+if s.count(old) != 1:
+    sys.exit("ponto do patch (vidfmt_name) mudou")
 p.write_text(s.replace(old, new), encoding="utf-8")
 print("re: patch do vidfmt_name aplicado")
