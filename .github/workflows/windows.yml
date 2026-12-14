@@ -197,8 +197,11 @@ jobs:
             Start-Sleep -Milliseconds 500
             try { (New-Object Net.Sockets.TcpClient('127.0.0.1', 24111)).Close(); $ok = $true } catch {}
           }
+          $smoke = -1
+          if ($ok) { Start-Sleep -Milliseconds 500; python scripts/ctrl-tcp-smoke.py 24111; $smoke = $LASTEXITCODE }
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
           if (-not $ok) { throw "baresip não abriu ctrl_tcp com -f (config ignorado?)" }
+          if ($smoke -ne 0) { throw "ctrl-tcp-smoke.py falhou (saída $smoke)" }
           "ctrl_tcp ok"
           # Sem a libopus o CMake do baresip pula o módulo calado e o app volta a tomar 488 do PBX.
           if (-not (Select-String -Path out\baresip.exe -Pattern 'sprop-stereo' -SimpleMatch -Quiet)) { throw "baresip.exe saiu sem o módulo opus" }

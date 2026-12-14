@@ -56,6 +56,20 @@ def ask(s, tok):
     return False
 
 
+def got(s, *toks):
+    """Espera as respostas de todos os tokens; False se a conexão fechar antes."""
+    end = time.time() + 3
+    buf = b""
+    while time.time() < end:
+        d, closed = recv_all(s, 0.5)
+        buf += d
+        if all(b'"token":"%s"' % t.encode() in buf for t in toks):
+            return True
+        if closed:
+            return False
+    return False
+
+
 def check(name, ok):
     global fails
     print("PASS" if ok else "FAIL", name)
@@ -77,4 +91,18 @@ check("d) lixo fecha A (fechou=%s)" % aclosed, aclosed)
 time.sleep(0.3)
 c = conn()
 check("e) C conecta e recebe resposta", ask(c, "t3"))
+# f) quadro partido em dois envios: a conexão fica aberta e responde quando o resto chega.
+d = conn()
+f = frame("help", "t4")
+d.sendall(f[:7])
+time.sleep(0.4)
+d.sendall(f[7:])
+check("f) quadro partido em dois envios é respondido", got(d, "t4"))
+check("g) conexão continua aberta depois do quadro partido", ask(d, "t5"))
+# h) quadro completo + início do seguinte no mesmo envio, depois o resto: ambos respondidos.
+f1, f2 = frame("help", "t6"), frame("help", "t7")
+d.sendall(f1 + f2[:5])
+time.sleep(0.4)
+d.sendall(f2[5:])
+check("h) quadro + início do seguinte, depois o resto: ambos respondidos", got(d, "t6", "t7"))
 sys.exit(1 if fails else 0)
