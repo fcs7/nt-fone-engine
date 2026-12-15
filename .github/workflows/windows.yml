@@ -82,6 +82,8 @@ jobs:
           test "$(git -C re rev-parse HEAD)" = "$RE_SHA" || { echo "::error::re $BARESIP_VERSION não aponta mais para $RE_SHA"; exit 1; }
           archive_clone re $BARESIP_VERSION
           python patches/patch-re-codec-prio.py re
+          # vidfmt_name(-1) lê fora da tabela no MSVC (enum com sinal): derrubava o baresip no video_debug antes do 1º quadro.
+          python patches/patch-re-vidfmt-name.py re
           git clone --depth 1 -b $BARESIP_VERSION https://github.com/baresip/baresip baresip
           test "$(git -C baresip rev-parse HEAD)" = "$BARESIP_SHA" || { echo "::error::baresip $BARESIP_VERSION não aponta mais para $BARESIP_SHA"; exit 1; }
           archive_clone baresip $BARESIP_VERSION
