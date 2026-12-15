@@ -92,6 +92,9 @@ time.sleep(0.3)
 c = conn()
 check("e) C conecta e recebe resposta", ask(c, "t3"))
 # f) quadro partido em dois envios: a conexão fica aberta e responde quando o resto chega.
+# C ainda está aberta e o servidor aceita uma conexão só: fecha C antes, senão D é recusada.
+c.close()
+time.sleep(0.3)
 d = conn()
 f = frame("help", "t4")
 d.sendall(f[:7])
